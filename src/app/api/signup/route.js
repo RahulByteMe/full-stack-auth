@@ -3,6 +3,7 @@ import User from "@/models/userModels";
 import bcrypt from "bcryptjs";
 import { NextResponse,NextRequest } from "next/server";
 import connectDB from "@/dbConfig/dbConfig";
+import { sendMail } from "@/helpers/mailer";
 
 
 
@@ -32,10 +33,22 @@ export  async function POST(request){
         })
         const savedUser = await newUser.save();
 
+        // sending verification email
+        console.log("Before sendMail");
+
+        await sendMail(savedUser.email, "VERIFY", savedUser._id);
+
+        console.log("After sendMail");
+       
+
         return NextResponse.json({ message: "User registered successfully", success: true, user: savedUser }, { status: 201 });
 
-    } catch (error) {
-        console.error("Error during signup:", error);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });      
-    }
+    } catch(error){
+    console.log("SIGNUP ERROR:", error);
+
+    return NextResponse.json(
+        { error: error.message },
+        { status: 500 }
+    );
+}
 }
